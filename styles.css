@@ -1013,11 +1013,22 @@ button:disabled {
   justify-content: space-between;
   align-items: center;
 }
-.pass-head {
-  font-size: 11px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--sub);
+.pass-head { color: var(--sub); }
+#pass-avatar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--soft);
+  font-weight: 600;
+}
+#pass-avatar img { width: 100%; height: 100%; object-fit: cover; }
+#back:has(#return[hidden]) #pass-avatar {
+  width: clamp(60px, 11svh, 88px);
+  font-size: 22px;
+  margin-bottom: 6px;
 }
 #back:has(#return[hidden]) .pass-body { margin-block: auto; }
 .pass-head svg { width: 32px; height: 32px; }
@@ -1031,7 +1042,6 @@ button:disabled {
   border-radius: 17px;
   margin-top: 7px;
   background: white;
-  box-shadow: 0 0 0 1px var(--edge);
   image-rendering: pixelated;
 }
 #back :is(button,a) {
@@ -1169,3 +1179,5 @@ button:disabled {
 #strength i.active { background: var(--level); }
 #match:not(:empty) { display: block; margin-top: 6px; color: var(--sub); }
 #confirmation:invalid:not(:placeholder-shown) { border-color: #db5959; }
+
+#back:has(#publish:not([hidden])) #qr { width: min(100%, 172px, 23svh); }

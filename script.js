@@ -645,14 +645,23 @@ let publicURL = published ? location.origin + location.pathname :
 function renderPass() {
   $("#pass-name").textContent = profile.name || "Your name";
   $("#pass-role").textContent = profile.role;
-  $("#pass-state").textContent = publicURL ? "Published" : "Draft";
+  const avatar = $("#pass-avatar");
+  avatar.hidden = !account && !published;
+  if (profile.photo === null) {
+    avatar.textContent = $("#initials").textContent;
+  } else {
+    const photo = new Image();
+    photo.alt = "";
+    photo.src = profile.photo || original;
+    avatar.replaceChildren(photo);
+  }
   publish.hidden = !!published;
   publish.textContent = !account ? "Sign in to publish" : publicURL ? "Update published card" : "Publish card";
   qr.hidden = !publicURL;
   $("#share-actions").hidden = !!published || !publicURL;
   $("#share-help").textContent = publicURL
     ? "Scan to open this profile"
-    : "Publish your profile and photo to create a QR code and NFC link. Contact buttons stay private.";
+    : "Publish your profile and photo to create a QR code and NFC link. Your email and selected links will be public.";
   if (!publicURL) return;
   const code = qrcode(0,"M");
   code.addData(publicURL);
