@@ -553,13 +553,8 @@ label:hover {
   font-size: 12px;
   gap: 2px;
 }
-.credit a:first-of-type {
-  margin-left: 2px;
-  width: 24px;
-  height: 24px;
-  vertical-align: middle;
-}
-.credit a:last-child {
+.credit strong a { display: inline; font: inherit; }
+.credit #account-email {
   display: block;
   width: fit-content;
   margin-top: 3px;
@@ -588,10 +583,6 @@ label:hover {
   }
 }
 
-.credit svg {
-  width: 16px;
-  height: 16px;
-}
 .actions {
   gap: 6px;
 }

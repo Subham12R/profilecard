@@ -136,7 +136,17 @@ $("#logout").hidden = !account;
 $(".credit").hidden = !account;
 function updateCredit() {
   if (!account) return;
-  $(".credit strong").textContent = profile.name;
+  const name = $(".credit strong");
+  name.textContent = profile.name;
+  if (/^https:\/\//i.test(profile.portfolio || "")) {
+    const link = document.createElement("a");
+    link.href = profile.portfolio;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.title = "Portfolio";
+    link.textContent = profile.name;
+    name.replaceChildren(link);
+  }
   const letters = $("#avatar-letters");
   $(".credit img")?.remove();
   letters.hidden = profile.photo !== null;
@@ -147,9 +157,6 @@ function updateCredit() {
     letters.before(image);
   }
   letters.textContent = profile.name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
-  const portfolio = $(".credit a");
-  portfolio.hidden = !/^https:\/\//i.test(profile.portfolio || "");
-  if (!portfolio.hidden) portfolio.href = profile.portfolio;
   $("#account-email").textContent = account.email;
   $("#account-email").href = "mailto:" + account.email;
 }
