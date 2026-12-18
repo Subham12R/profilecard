@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign in · Profile</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <form id="login" method="post">
+    <h1>Sign in</h1>
+    <p>Manage your profile and published card.</p>
+    <label hidden>Full name<input name="name" placeholder="Your full name" autocomplete="name" maxlength="50" disabled></label>
+    <label>Email<input type="email" name="email" placeholder="you@example.com" maxlength="254" autocomplete="email" required></label>
+    <div class="secret">
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" minlength="12" maxlength="128" autocomplete="current-password" required placeholder="12–128 characters">
+    </div>
+    <div hidden id="password-help">
+      <span>Use 12–128 characters. Try several unrelated words.</span>
+      <div id="strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <strong aria-live="polite"></strong>
+    </div>
+    <div hidden id="repeat">
+      <div class="secret">
+        <label for="confirmation">Confirm password</label>
+        <input id="confirmation" type="password" maxlength="128" autocomplete="new-password" required disabled placeholder="Repeat your password" aria-describedby="match">
+      </div>
+      <small id="match" aria-live="polite"></small>
+    </div>
+    <template id="eye">
+      <button type="button">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <ellipse cx="12" cy="12" rx="10" ry="7"/>
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M3 3l18 18"/>
+        </svg>
+      </button>
+    </template>
+    <label hidden id="legacy"><input type="checkbox"> Import my published card from this browser</label>
+    <fieldset hidden disabled>
+      <legend>Card details</legend>
+      <label>Title<input name="role" placeholder="Your job title" autocomplete="organization-title" required></label>
+      <label>Location<input name="location" placeholder="City, country" required></label>
+      <label>About<textarea name="about" rows="2" required placeholder="What do you do?"></textarea></label>
+      <label>Skills (3–8, comma-separated)<input name="skills" required placeholder="Python, SQL, React"></label>
+    </fieldset>
+    <p role="status"></p>
+    <button class="primary">Sign in</button>
+    <a id="switch" href="/register">Create account</a>
+    <a href="/">Back to card</a>
+  </form>
+  <script src="/rules.js"></script>
+  <script>
+    const form = document.querySelector("form");
+    const title = form.querySelector("h1"), message = form.querySelector("[role=status]");
+    const toggle = document.querySelector("#switch"), submit = form.querySelector(".primary");
+    const legacy = document.querySelector("#legacy"), nameInput = form.elements.namedItem("name");
+    const details = form.querySelector("fieldset");
+    const signup = location.pathname === "/register";
+    const password = form.elements.password;
+    const confirmation = document.querySelector("#confirmation");
+    const help = document.querySelector("#password-help");
+    const strength = document.querySelector("#strength");
+    const match = document.querySelector("#match");
+    for (const field of form.querySelectorAll(".secret")) {
+      const input = field.querySelector("input");
+      const button = document.querySelector("#eye").content.firstElementChild.cloneNode(true);
+      const label = input === password ? "password" : "password confirmation";
+      button.setAttribute("aria-controls", input.id);
+      button.setAttribute("aria-label", "Show " + label);
+      button.onclick = () => {
+        const reveal = input.type === "password";
+        input.type = reveal ? "text" : "password";
+        button.setAttribute("aria-label", (reveal ? "Hide " : "Show ") + label);
+      };
+      field.append(button);
+    }
+    function checkPasswords() {
+      const value = password.value;
+      const simple = /password|qwerty|123456|abcdef|^(.*)\1+$/i.test(value);
+      const unique = new Set(value.toLowerCase()).size;
+      const level = !value ? 0 : value.length < password.minLength || simple || unique < 6 ? 1
+        : value.length >= 20 && unique >= 12 ? 4 : value.length >= 16 && unique >= 9 ? 3 : 2;
+      strength.style.setProperty("--level", ["", "#da5757", "#da9328", "#3985df", "#229d72"][level]);
+      Array.from(strength.children).forEach((bar,i) => bar.classList.toggle("active",i < level));
+      help.querySelector("strong").textContent = !value ? "" : value.length < password.minLength
+        ? "Too short · " + value.length + " of 12 characters"
+        : "Strength · " + ["", "Weak", "Fair", "Good", "Strong"][level];
+      const mismatch = confirmation.value && confirmation.value !== value;
+      confirmation.setCustomValidity(mismatch ? "Passwords do not match." : "");
+      match.textContent = !confirmation.value ? "" : mismatch ? "Passwords do not match." : "Passwords match.";
+    }
+    let key;
+    try {
+      if (localStorage.getItem("card-id")) key = localStorage.getItem("card-key");
+      document.documentElement.classList.toggle("dark",localStorage.getItem("card-theme")==="dark");
+    } catch {}
+    if (signup) {
+      form.classList.add("register");
+      document.title = "Create account · Profile";
+      title.textContent = "Create your card";
+      form.querySelector("p").textContent = "Start with a private card. You can add a photo and links before publishing.";
+      nameInput.disabled = nameInput.parentElement.hidden = false;
+      nameInput.required = true;
+      legacy.hidden = !key;
+      details.hidden = details.disabled = false;
+      legacy.firstElementChild.onchange = e => {
+        details.hidden = details.disabled = e.target.checked;
+      };
+      submit.textContent = "Create account";
+      toggle.textContent = "Already registered? Sign in";
+      toggle.href = "/login";
+      help.hidden = document.querySelector("#repeat").hidden = confirmation.disabled = false;
+      password.setAttribute("aria-describedby", "password-help");
+      password.oninput = confirmation.oninput = checkPasswords;
+      checkPasswords();
+      password.autocomplete = "new-password";
+    }
+    for (const [field, max] of Object.entries(profileRules.limits)) {
+      const input = form.elements.namedItem(field);
+      input.maxLength = max;
+      input.oninput = () => input.setCustomValidity(profileRules.error(field,input.value.trim()));
+    }
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (signup) {
+        checkPasswords();
+        if (!form.reportValidity()) return;
+      }
+      const data = Object.fromEntries(new FormData(form));
+      if (signup && legacy.firstElementChild.checked) data.legacyKey = key;
+      submit.disabled = true;
+      try {
+        const response = await fetch(signup ? "/api/register" : "/api/login", {
+          method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)
+        });
+        if (!response.ok) {message.textContent = await response.text(); return;}
+        if (data.legacyKey) {
+          try { localStorage.removeItem("card-key"); localStorage.removeItem("card-id"); } catch {}
+        }
+        location.replace("/edit");
+      } catch {message.textContent = "Connection failed. Please try again.";}
+      finally {submit.disabled = false;}
+    };
+  </script>
+</body>
+</html>

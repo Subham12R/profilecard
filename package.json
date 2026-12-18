@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.10.1",
+    "motion": "^15.0.3",
+    "pdf-lib": "^1.17.1",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "simple-icons": "^13.21.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

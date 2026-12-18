@@ -1,0 +1,8 @@
+*
+!package*.json
+!*.js
+!*.html
+!styles.css
+!vendor/
+!fonts/
+!images/
