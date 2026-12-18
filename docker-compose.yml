@@ -4,10 +4,10 @@ services:
     restart: unless-stopped
     expose:
       - "3000"
+    env_file:
+      - ./.env
     environment:
       PORT: "3000"
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
-      MONGODB_URI: ${MONGODB_URI:?Set MONGODB_URI}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1))"]
       interval: 30s

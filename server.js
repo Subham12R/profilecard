@@ -9,6 +9,10 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
+if (process.env.NODE_ENV === "production") {
+  const missing = ["MONGODB_URI", "JWT_SECRET"].filter(key => !process.env[key]?.trim());
+  if (missing.length) throw new Error("Missing required environment variables: " + missing.join(", "));
+}
 const client = new MongoClient(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/profilecard",
   {serverSelectionTimeoutMS: 4000, promoteBuffers: true});
 const auth = require("./auth")(client.db());
