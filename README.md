@@ -19,8 +19,8 @@ For sharing, serve the Node app at a stable public HTTPS origin. QR and NFC use 
 ## Deploy with Dokploy
 
 1. Give the Dokploy GitHub integration access to this private repository. Create a Docker Compose service from branch `main` with compose path `./docker-compose.yml`.
-2. In Environment, add the three keys in `.env.example`. Run `openssl rand -hex 32` separately for each value. Use hex to keep the database URL valid.
+2. Set `MONGODB_URI` to your existing MongoDB connection string including the database name. Set `JWT_SECRET` to a stable secret generated with `openssl rand -hex 32`.
 3. Add an HTTPS domain for service `app` on container port `3000` with path `/`. Enable TLS and deploy. There are no published host ports.
 4. Open `/register`, create a card, publish it and test its QR code on your domain.
 
-MongoDB starts empty. Existing local accounts, cards and photos are not transferred. Back up the `mongo-data` volume before migrations. MongoDB creates credentials on first startup only. Keep them stable across deploys and change them in MongoDB as well if rotating. Keep the JWT secret stable to preserve sessions.
+Compose runs only the app. Accounts, cards and photos use the database selected by the URI. Ensure the Dokploy server can reach MongoDB and has read/write access. If your provider uses an IP allowlist, add the server’s outbound IP.
